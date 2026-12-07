@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Quota Radar</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" opacity="0.22" />
+          <path d="M12 3a9 9 0 0 1 9 9" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" />
+          <path d="M21 12a9 9 0 0 1-5.2 8.16" stroke="#34A853" stroke-width="2" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="2.6" fill="#1A73E8" />
+        </svg>
+      </div>
+      <div>
+        <h1>Gemini Quota Radar</h1>
+        <p class="subtitle" id="calendarSummary">Google AI Pro</p>
+      </div>
+    </div>
+
+    <div class="icon-actions">
+      <button id="btnScanCurrent" class="icon-btn" title="读取当前打开的标签页余额" aria-label="读当前页">
+        <svg class="ic" viewBox="0 0 24 24" fill="none">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          <path d="M7 12h10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button id="btnPatrol" class="icon-btn primary-tonal" title="后台静默巡检 5 个站点（优先复用已开标签页）" aria-label="静默巡检">
+        <svg class="ic sync-ic" viewBox="0 0 24 24" fill="none">
+          <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.32M4 12A8 8 0 0 1 17.66 6.34L20 8.68" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M20 4v4.68h-4.68M4 20v-4.68h4.68" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button id="btnTestAlert" class="icon-btn" title="测试清零系统通知" aria-label="测试通知">
+        <svg class="ic" viewBox="0 0 24 24" fill="none">
+          <path d="M15 17H5.5a1 1 0 0 1-.8-1.6l1.3-1.73V10a6 6 0 1 1 12 0v3.67l1.3 1.73a1 1 0 0 1-.8 1.6H15Zm-5 0v1a2 2 0 1 0 4 0v-1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button id="btnTheme" class="icon-btn" title="切换浅色 / 深色主题" aria-label="切换主题">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none">
+          <path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.2 8.2 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+        </svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75" />
+          <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sliding Segmented Control -->
+  <nav class="segmented" role="tablist" aria-label="视图切换">
+    <div class="segmented-thumb" id="segThumb"></div>
+    <button class="seg-btn active" role="tab" aria-selected="true" data-tab="overview">总览</button>
+    <button class="seg-btn" role="tab" aria-selected="false" data-tab="ledger">账本与校准</button>
+  </nav>
+
+  <!-- View Slider Container -->
+  <main class="views-viewport">
+    <div class="views-track" id="viewsTrack">
+
+      <!-- TAB 1: OVERVIEW -->
+      <div class="view-pane" data-pane="overview">
+        <div id="alertsContainer" class="alerts-stack"></div>
+
+        <!-- Monthly Pacing Card -->
+        <section class="surface-card pacing-card">
+          <div class="card-header">
+            <span class="label-sm">月度节奏</span>
+            <span class="chip" id="daysLeftBadge">剩 -- 天</span>
+          </div>
+          <div class="meter-row">
+            <div class="meter-meta">
+              <span>时间进度</span>
+              <strong id="timePctText">0%</strong>
+            </div>
+            <div class="track"><div id="timeBar" class="fill fill-muted"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-meta">
+              <span>Flow 视频积分</span>
+              <strong id="flowPctText">0%</strong>
+            </div>
+            <div class="track"><div id="flowBar" class="fill fill-blue"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-meta">
+              <span>Colab 算力单元</span>
+              <strong id="colabPctText">0%</strong>
+            </div>
+            <div class="track"><div id="colabBar" class="fill fill-green"></div></div>
+          </div>
+        </section>
+
+        <!-- Carousel Header & Quick Snap Pills -->
+        <div class="deck-toolbar">
+          <div class="deck-pills" id="deckPills">
+            <div class="deck-pill-indicator" id="deckPillIndicator"></div>
+            <button class="deck-pill active" data-slide="0">视频产能</button>
+            <button class="deck-pill" data-slide="1">算力产能</button>
+            <button class="deck-pill" data-slide="2">云赠金</button>
+          </div>
+          <span class="swipe-hint">滑动吸附</span>
+        </div>
+
+        <!-- Horizontal Scroll-Snap Carousel -->
+        <div class="snap-deck" id="snapDeck">
+          <!-- Slide 0: Video Capacity -->
+          <article class="snap-card surface-card" data-slide-idx="0">
+            <div class="card-header">
+              <div class="title-with-icon">
+                <svg class="ic-sm blue" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="14" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75" />
+                  <path d="m17 10 4-2.5v9L17 14" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+                </svg>
+                <span class="card-title">Flow · Veo 3.1</span>
+              </div>
+              <a class="text-link" href="https://labs.google/fx/tools/flow" target="_blank">
+                打开
+                <svg class="ic-xs" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+
+            <div class="hero-metric">
+              <div>
+                <div class="hero-num"><span id="fullAiEps">--</span><span class="hero-unit">期</span></div>
+                <div class="hero-caption">5 分钟纯 AI 成片（扣废片后）</div>
+              </div>
+              <div class="ring-wrap" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg blue" id="flowRing" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-label" id="flowRemShort">1000</span>
+              </div>
+            </div>
+
+            <div class="sub-metrics">
+              <div class="tonal-stat">
+                <div class="stat-val" id="hybridEps">--</div>
+                <div class="stat-lbl">5分混剪 (30%空镜)</div>
+              </div>
+              <div class="tonal-stat">
+                <div class="stat-val" id="netVideoMin">--</div>
+                <div class="stat-lbl">净可用时长</div>
+              </div>
+              <div class="tonal-stat">
+                <div class="stat-val" id="rawVideoSec">--</div>
+                <div class="stat-lbl">毛片秒数</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>废片率假设</span>
+                <strong id="wasteValLabel">50%</strong>
+              </div>
+              <input type="range" id="wasteSlider" class="m3-slider" min="0" max="80" step="5" value="50" />
+              <div class="snap-ticks" id="wasteTicks">
+                <button type="button" data-val="0">0%</button>
+                <button type="button" data-val="25">25%</button>
+                <button type="button" data-val="50" class="active">50%</button>
+                <button type="button" data-val="75">75%</button>
+              </div>
+            </div>
+
+            <div class="switch-list">
+              <label class="switch-row">
+                <span>计入后续每日免费 50 点</span>
+                <input type="checkbox" id="chkDailyHabit" class="m3-switch" checked />
+              </label>
+              <label class="switch-row">
+                <span>今日免费 50 点已用完</span>
+                <input type="checkbox" id="chkTodayDone" class="m3-switch" />
+              </label>
+            </div>
+          </article>
+
+          <!-- Slide 1: Colab Compute Capacity -->
+          <article class="snap-card surface-card" data-slide-idx="1">
+            <div class="card-header">
+              <div class="title-with-icon">
+                <svg class="ic-sm green" viewBox="0 0 24 24" fill="none">
+                  <rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.75" />
+                  <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                </svg>
+                <span class="card-title">Colab · SFT 算力</span>
+              </div>
+              <a class="text-link" href="https://colab.research.google.com/" target="_blank">
+                打开
+                <svg class="ic-xs" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+
+            <div class="hero-metric">
+              <div>
+                <div class="hero-num"><span id="l4Hours">--</span><span class="hero-unit">h</span></div>
+                <div class="hero-caption">L4 24GB 剩余可训时长</div>
+              </div>
+              <div class="ring-wrap" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg green" id="colabRing" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-label" id="colabRemShort">200</span>
+              </div>
+            </div>
+
+            <div class="sub-metrics">
+              <div class="tonal-stat">
+                <div class="stat-val" id="sftRuns">--</div>
+                <div class="stat-lbl">4B-7B SFT 轮次</div>
+              </div>
+              <div class="tonal-stat">
+                <div class="stat-val" id="a100Hours">--</div>
+                <div class="stat-lbl">A100 时长</div>
+              </div>
+              <div class="tonal-stat">
+                <div class="stat-val" id="t4Hours">--</div>
+                <div class="stat-lbl">T4 时长</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <p class="note-copy">
+              建议挂载 5 TB Google Drive 至 <code>/content/drive</code> 保存 JSONL 训练集与每个 step 断点权重，避免 Colab 断连丢失进度。
+            </p>
+          </article>
+
+          <!-- Slide 2: Cloud Credits (Converted to CNY) -->
+          <article class="snap-card surface-card" data-slide-idx="2">
+            <div class="card-header">
+              <div class="title-with-icon">
+                <svg class="ic-sm blue" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="6" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="1.75" />
+                  <path d="M3 10h18M7 14.5h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                </svg>
+                <span class="card-title">Cloud 赠金 · CNY</span>
+              </div>
+              <a class="text-link" href="https://console.cloud.google.com/billing" target="_blank">
+                结算台
+                <svg class="ic-xs" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+
+            <div class="credit-stack">
+              <div class="tonal-credit">
+                <div class="credit-top">
+                  <span class="credit-name">GCP Free Credit</span>
+                  <span class="chip chip-amber" id="gcpDaysChip">剩 -- 天</span>
+                </div>
+                <div class="credit-amount">
+                  <strong id="gcpRemCny">¥2,001</strong>
+                  <span id="gcpOrigSub">原币 $300 USD</span>
+                </div>
+                <div class="track"><div id="gcpBar" class="fill fill-amber"></div></div>
+                <p class="credit-hint" id="gcpHint">90 天有效 · 适用于 GCE 主机 / 存储；不含 Vertex Gemini</p>
+              </div>
+
+              <div class="tonal-credit">
+                <div class="credit-top">
+                  <span class="credit-name">Developer 月度赠金</span>
+                  <span class="chip">1年有效</span>
+                </div>
+                <div class="credit-amount">
+                  <strong id="apiRemCny">¥66.7</strong>
+                  <span id="apiOrigSub">原币 $10.00 USD</span>
+                </div>
+                <div class="track"><div id="apiBar" class="fill fill-blue"></div></div>
+                <p class="credit-hint">专用于 Gemini Batch API（5 折语料蒸馏）与 TTS</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Expanding Pill Pagination Dots -->
+        <div class="dots" id="deckDots" aria-label="卡片分页">
+          <button class="dot active" data-slide="0" aria-label="视频产能"></button>
+          <button class="dot" data-slide="1" aria-label="算力产能"></button>
+          <button class="dot" data-slide="2" aria-label="云赠金"></button>
+        </div>
+
+        <!-- Quick At-a-Glance Tonal Grid -->
+        <section class="mini-grid" id="miniGrid"></section>
+      </div>
+
+      <!-- TAB 2: LEDGER & CALIBRATION -->
+      <div class="view-pane" data-pane="ledger">
+        <div class="ledger-intro">
+          <span>支持回车保存 · 赠金支持 JPY/USD/CNY</span>
+          <span id="patrolMeta">尚未巡检</span>
+        </div>
+        <div id="ledgerList" class="ledger-list"></div>
+
+        <!-- Smart Paste Box for One-Click Billing / Page Text Calibration -->
+        <section class="surface-card paste-card">
+          <div class="card-header">
+            <span class="label-sm">粘贴文本一键解析</span>
+            <span class="chip">自动换算 CNY</span>
+          </div>
+          <textarea id="pasteInput" class="paste-area" rows="3" placeholder="直接复制 GCP 赠金表格、Google One 或 Flow 页面文案粘贴到这里，自动识别币种与余额..."></textarea>
+          <div class="paste-actions">
+            <span class="paste-hint" id="fxLabel">汇率 1 USD = 6.67 · 100 JPY = 4.15 CNY</span>
+            <button type="button" id="btnParsePaste" class="btn-pill">识别并保存</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Material 3 Snackbar Toast -->
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
+  <script src="shared/extractors.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Quota Radar",
+  "version": "0.2.0",
+  "description": "Maximize your Google AI Pro subscription: zero-config quota tracking, video & SFT capacity calculator, and month-end expiration alerts.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://labs.google/*",
+    "https://flow.google/*",
+    "https://colab.research.google.com/*",
+    "https://one.google.com/*",
+    "https://aistudio.google.com/*",
+    "https://console.cloud.google.com/*",
+    "https://notebooklm.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "打开 Gemini Quota Radar"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://labs.google/*",
+        "https://flow.google/*",
+        "https://colab.research.google.com/*",
+        "https://one.google.com/*",
+        "https://aistudio.google.com/*",
+        "https://console.cloud.google.com/*",
+        "https://notebooklm.google.com/*"
+      ],
+      "js": [
+        "shared/extractors.js",
+        "content/collector.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
