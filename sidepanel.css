@@ -1039,6 +1039,180 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+/* Multi-Account Pill Strip */
+.account-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 10px;
+  padding: 1px 1px 3px;
+}
+
+.account-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.acc-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s var(--ease-m3), border-color 0.18s var(--ease-m3), color 0.18s var(--ease-m3), transform 0.16s var(--ease-spring);
+}
+
+.acc-pill:hover {
+  background: var(--surface-tonal);
+}
+
+.acc-pill:active {
+  transform: scale(0.96);
+}
+
+.acc-pill.active {
+  background: var(--blue-tint);
+  border-color: transparent;
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+
+.acc-pill.add-pill {
+  padding: 5px 9px;
+  color: var(--text-muted);
+  border-style: dashed;
+}
+
+.prio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.prio-dot.P0 { background: var(--red); }
+.prio-dot.P1 { background: var(--amber); }
+.prio-dot.P2 { background: var(--blue); }
+
+/* Add Account Accordion */
+.add-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s var(--ease-m3), margin-bottom 0.28s var(--ease-m3);
+  margin-bottom: 0;
+}
+
+.add-drawer.open {
+  grid-template-rows: 1fr;
+  margin-bottom: 12px;
+}
+
+.add-drawer-inner {
+  overflow: hidden;
+}
+
+.add-form {
+  padding: 12px;
+}
+
+.add-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 6px;
+}
+
+.add-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.compact-switch {
+  gap: 8px;
+  font-size: 11px;
+}
+
+.acc-config-card {
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.danger-link {
+  color: var(--red);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.danger-link:hover {
+  background: var(--red-tint);
+}
+
+/* Fleet Priority Queue */
+.hidden {
+  display: none !important;
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.queue-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-tonal);
+  border-radius: 10px;
+  padding: 8px 10px;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: background 0.16s var(--ease-m3);
+}
+
+.queue-row:hover {
+  background: var(--surface-hover);
+}
+
+.queue-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.queue-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.queue-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.queue-right {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .btn-pill {
   border: none;
   border-radius: 999px;

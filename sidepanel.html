@@ -19,7 +19,7 @@
       </div>
       <div>
         <h1>Gemini Quota Radar</h1>
-        <p class="subtitle" id="calendarSummary">Google AI Pro</p>
+        <p class="subtitle" id="calendarSummary">Google AI Pro & Ultra</p>
       </div>
     </div>
 
@@ -30,7 +30,7 @@
           <path d="M7 12h10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
         </svg>
       </button>
-      <button id="btnPatrol" class="icon-btn primary-tonal" title="后台静默巡检 5 个站点（优先复用已开标签页）" aria-label="静默巡检">
+      <button id="btnPatrol" class="icon-btn primary-tonal" title="后台静默巡检当前账号 5 个站点" aria-label="静默巡检">
         <svg class="ic sync-ic" viewBox="0 0 24 24" fill="none">
           <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.32M4 12A8 8 0 0 1 17.66 6.34L20 8.68" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M20 4v4.68h-4.68M4 20v-4.68h4.68" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -53,6 +53,41 @@
     </div>
   </header>
 
+  <!-- Multi-Account Fleet Bar -->
+  <div class="account-bar" id="accountBar"></div>
+
+  <!-- Inline Add Account Drawer -->
+  <div class="add-drawer" id="addAccountDrawer">
+    <div class="add-drawer-inner">
+      <form id="addAccountForm" class="surface-card add-form">
+        <div class="card-header">
+          <span class="label-sm">新增统计账号</span>
+          <button type="button" id="btnCancelAdd" class="text-link">取消</button>
+        </div>
+        <div class="add-grid">
+          <input type="text" id="newAccName" class="drawer-input" placeholder="备注名（如 副号A）" required />
+          <select id="newAccTier" class="currency-select">
+            <option value="ultra_5x">AI Ultra 5x</option>
+            <option value="ultra_20x">AI Ultra 20x</option>
+            <option value="pro">AI Pro</option>
+          </select>
+          <select id="newAccPriority" class="currency-select">
+            <option value="P0">P0 优先榨干</option>
+            <option value="P1" selected>P1 本月副号</option>
+            <option value="P2">P2 主号底座</option>
+          </select>
+        </div>
+        <div class="add-foot">
+          <label class="switch-row compact-switch">
+            <span>Antigravity 受限</span>
+            <input type="checkbox" id="newAccBanned" class="m3-switch" />
+          </label>
+          <button type="submit" class="btn-pill">添加账号</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Sliding Segmented Control -->
   <nav class="segmented" role="tablist" aria-label="视图切换">
     <div class="segmented-thumb" id="segThumb"></div>
@@ -71,7 +106,7 @@
         <!-- Monthly Pacing Card -->
         <section class="surface-card pacing-card">
           <div class="card-header">
-            <span class="label-sm">月度节奏</span>
+            <span class="label-sm" id="pacingTitle">月度节奏</span>
             <span class="chip" id="daysLeftBadge">剩 -- 天</span>
           </div>
           <div class="meter-row">
@@ -97,13 +132,23 @@
           </div>
         </section>
 
+        <!-- Fleet Priority Queue (visible in Fleet mode) -->
+        <section id="fleetQueueCard" class="surface-card pacing-card hidden">
+          <div class="card-header">
+            <span class="label-sm">多号消耗顺位（P0 → P1 → P2）</span>
+            <span class="chip" id="fleetCountChip">0 账号</span>
+          </div>
+          <div id="fleetQueueList" class="queue-list"></div>
+        </section>
+
         <!-- Carousel Header & Quick Snap Pills -->
         <div class="deck-toolbar">
           <div class="deck-pills" id="deckPills">
             <div class="deck-pill-indicator" id="deckPillIndicator"></div>
-            <button class="deck-pill active" data-slide="0">视频产能</button>
-            <button class="deck-pill" data-slide="1">算力产能</button>
-            <button class="deck-pill" data-slide="2">云赠金</button>
+            <button class="deck-pill active" data-slide="0">视频</button>
+            <button class="deck-pill" data-slide="1">算力</button>
+            <button class="deck-pill" data-slide="2">赠金</button>
+            <button class="deck-pill" data-slide="3">Harness</button>
           </div>
           <span class="swipe-hint">滑动吸附</span>
         </div>
@@ -118,7 +163,7 @@
                   <rect x="3" y="5" width="14" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75" />
                   <path d="m17 10 4-2.5v9L17 14" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
                 </svg>
-                <span class="card-title">Flow · Veo 3.1</span>
+                <span class="card-title" id="flowCardTitle">Flow · Veo 3.1</span>
               </div>
               <a class="text-link" href="https://labs.google/fx/tools/flow" target="_blank">
                 打开
@@ -129,21 +174,21 @@
             <div class="hero-metric">
               <div>
                 <div class="hero-num"><span id="fullAiEps">--</span><span class="hero-unit">期</span></div>
-                <div class="hero-caption">5 分钟纯 AI 成片（扣废片后）</div>
+                <div class="hero-caption" id="flowHeroCaption">5 分钟纯 AI 成片（扣废片后）</div>
               </div>
               <div class="ring-wrap" aria-hidden="true">
                 <svg viewBox="0 0 64 64">
                   <circle class="ring-bg" cx="32" cy="32" r="26" />
                   <circle class="ring-fg blue" id="flowRing" cx="32" cy="32" r="26" />
                 </svg>
-                <span class="ring-label" id="flowRemShort">1000</span>
+                <span class="ring-label" id="flowRemShort">10k</span>
               </div>
             </div>
 
             <div class="sub-metrics">
               <div class="tonal-stat">
                 <div class="stat-val" id="hybridEps">--</div>
-                <div class="stat-lbl">5分混剪 (30%空镜)</div>
+                <div class="stat-lbl">5分混剪 (30%)</div>
               </div>
               <div class="tonal-stat">
                 <div class="stat-val" id="netVideoMin">--</div>
@@ -151,7 +196,7 @@
               </div>
               <div class="tonal-stat">
                 <div class="stat-val" id="rawVideoSec">--</div>
-                <div class="stat-lbl">毛片秒数</div>
+                <div class="stat-lbl">毛片总秒数</div>
               </div>
             </div>
 
@@ -176,7 +221,7 @@
                 <span>计入后续每日免费 50 点</span>
                 <input type="checkbox" id="chkDailyHabit" class="m3-switch" checked />
               </label>
-              <label class="switch-row">
+              <label class="switch-row" id="todayDoneRow">
                 <span>今日免费 50 点已用完</span>
                 <input type="checkbox" id="chkTodayDone" class="m3-switch" />
               </label>
@@ -202,14 +247,14 @@
             <div class="hero-metric">
               <div>
                 <div class="hero-num"><span id="l4Hours">--</span><span class="hero-unit">h</span></div>
-                <div class="hero-caption">L4 24GB 剩余可训时长</div>
+                <div class="hero-caption">L4 24GB 等效剩余可训时长</div>
               </div>
               <div class="ring-wrap" aria-hidden="true">
                 <svg viewBox="0 0 64 64">
                   <circle class="ring-bg" cx="32" cy="32" r="26" />
                   <circle class="ring-fg green" id="colabRing" cx="32" cy="32" r="26" />
                 </svg>
-                <span class="ring-label" id="colabRemShort">200</span>
+                <span class="ring-label" id="colabRemShort">2000</span>
               </div>
             </div>
 
@@ -230,11 +275,11 @@
 
             <div class="divider"></div>
             <p class="note-copy">
-              建议挂载 5 TB Google Drive 至 <code>/content/drive</code> 保存 JSONL 训练集与每个 step 断点权重，避免 Colab 断连丢失进度。
+              副号 Ultra（2,000 CU，支持 96GB Blackwell / A100）产物请直接推至主号 GCS Bucket 或 HF 私有库，脱离副号生命周期。
             </p>
           </article>
 
-          <!-- Slide 2: Cloud Credits (Converted to CNY) -->
+          <!-- Slide 2: Cloud Credits (CNY) -->
           <article class="snap-card surface-card" data-slide-idx="2">
             <div class="card-header">
               <div class="title-with-icon">
@@ -261,20 +306,56 @@
                   <span id="gcpOrigSub">原币 $300 USD</span>
                 </div>
                 <div class="track"><div id="gcpBar" class="fill fill-amber"></div></div>
-                <p class="credit-hint" id="gcpHint">90 天有效 · 适用于 GCE 主机 / 存储；不含 Vertex Gemini</p>
+                <p class="credit-hint" id="gcpHint">90 天有效 · 适用于 GCE 主机 / GCS 汇流桶；不含 Vertex Gemini</p>
               </div>
 
               <div class="tonal-credit">
                 <div class="credit-top">
                   <span class="credit-name">Developer 月度赠金</span>
-                  <span class="chip">1年有效</span>
+                  <span class="chip">12月累计</span>
                 </div>
                 <div class="credit-amount">
-                  <strong id="apiRemCny">¥66.7</strong>
-                  <span id="apiOrigSub">原币 $10.00 USD</span>
+                  <strong id="apiRemCny">¥267</strong>
+                  <span id="apiOrigSub">原币 $40 USD</span>
                 </div>
                 <div class="track"><div id="apiBar" class="fill fill-blue"></div></div>
-                <p class="credit-hint">专用于 Gemini Batch API（5 折语料蒸馏）与 TTS</p>
+                <p class="credit-hint">优先烧副号 API Key（Batch 5 折语料蒸馏与转写），主号留存累计</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 3: Third-Party Harness & Dual Pool -->
+          <article class="snap-card surface-card" data-slide-idx="3">
+            <div class="card-header">
+              <div class="title-with-icon">
+                <svg class="ic-sm blue" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 9 5 12l3 3M16 9l3 3-3 3M13.5 7l-3 10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="card-title">Coding & 第三方 Harness</span>
+              </div>
+              <span class="chip chip-amber" id="harnessDaysChip">剩 -- 天</span>
+            </div>
+
+            <div class="credit-stack">
+              <div class="tonal-credit">
+                <div class="credit-top">
+                  <span class="credit-name">第三方 Harness 独立池</span>
+                  <span class="chip" id="harnessStateChip">Ultra 独享</span>
+                </div>
+                <div class="credit-amount">
+                  <strong id="harnessPctVal">100%</strong>
+                  <span>剩余估算</span>
+                </div>
+                <div class="track"><div id="harnessBar" class="fill fill-blue"></div></div>
+                <p class="credit-hint">OpenCode / OpenClaw / Pi / Amp / fx · 试点至 2027-01-09，不扣 Antigravity 额度（仅限公开代码）</p>
+              </div>
+
+              <div class="tonal-credit">
+                <div class="credit-top">
+                  <span class="credit-name">Antigravity 内部双池</span>
+                  <span class="chip" id="agStatusChip">正常</span>
+                </div>
+                <p class="credit-hint" id="agDetailHint">Gemini 4 池与 Claude Sonnet/Opus 5.5 池相互独立；避免中途切模型或改思考深度导致缓存失效。</p>
               </div>
             </div>
           </article>
@@ -282,9 +363,10 @@
 
         <!-- Expanding Pill Pagination Dots -->
         <div class="dots" id="deckDots" aria-label="卡片分页">
-          <button class="dot active" data-slide="0" aria-label="视频产能"></button>
-          <button class="dot" data-slide="1" aria-label="算力产能"></button>
-          <button class="dot" data-slide="2" aria-label="云赠金"></button>
+          <button class="dot active" data-slide="0" aria-label="视频"></button>
+          <button class="dot" data-slide="1" aria-label="算力"></button>
+          <button class="dot" data-slide="2" aria-label="赠金"></button>
+          <button class="dot" data-slide="3" aria-label="Harness"></button>
         </div>
 
         <!-- Quick At-a-Glance Tonal Grid -->
@@ -293,30 +375,69 @@
 
       <!-- TAB 2: LEDGER & CALIBRATION -->
       <div class="view-pane" data-pane="ledger">
+        <!-- Active Account Settings Strip -->
+        <section class="surface-card acc-config-card" id="accConfigCard">
+          <div class="card-header">
+            <span class="label-sm" id="accConfigTitle">当前账号配置</span>
+            <button type="button" id="btnDeleteAcc" class="text-link danger-link hidden">删除副号</button>
+          </div>
+          <div class="add-grid">
+            <input type="text" id="editAccName" class="drawer-input" placeholder="账号备注" />
+            <select id="editAccTier" class="currency-select">
+              <option value="pro">AI Pro</option>
+              <option value="ultra_5x">AI Ultra 5x</option>
+              <option value="ultra_20x">AI Ultra 20x</option>
+            </select>
+            <select id="editAccPriority" class="currency-select">
+              <option value="P0">P0 优先榨干</option>
+              <option value="P1">P1 本月副号</option>
+              <option value="P2">P2 主号底座</option>
+            </select>
+          </div>
+          <label class="switch-row compact-switch" style="margin-top:8px;">
+            <span>标记为 Antigravity 受限（仅追踪非反重力资源）</span>
+            <input type="checkbox" id="editAccBanned" class="m3-switch" />
+          </label>
+        </section>
+
         <div class="ledger-intro">
           <span>支持回车保存 · 赠金支持 JPY/USD/CNY</span>
           <span id="patrolMeta">尚未巡检</span>
         </div>
         <div id="ledgerList" class="ledger-list"></div>
 
-        <!-- Smart Paste Box for One-Click Billing / Page Text Calibration -->
+        <!-- Smart Paste Box -->
         <section class="surface-card paste-card">
           <div class="card-header">
             <span class="label-sm">粘贴文本一键解析</span>
             <span class="chip">自动换算 CNY</span>
           </div>
-          <textarea id="pasteInput" class="paste-area" rows="3" placeholder="直接复制 GCP 赠金表格、Google One 或 Flow 页面文案粘贴到这里，自动识别币种与余额..."></textarea>
+          <textarea id="pasteInput" class="paste-area" rows="3" placeholder="复制 GCP 赠金表格、Google One 或 Flow 页面文案粘贴到这里，自动识别币种与余额..."></textarea>
           <div class="paste-actions">
             <span class="paste-hint" id="fxLabel">汇率 1 USD = 6.67 · 100 JPY = 4.15 CNY</span>
             <button type="button" id="btnParsePaste" class="btn-pill">识别并保存</button>
           </div>
+        </section>
+
+        <!-- Cross-Profile Local Bridge Card -->
+        <section class="surface-card paste-card">
+          <div class="card-header">
+            <span class="label-sm">跨 Chrome Profile 本地同步桥</span>
+            <button type="button" id="btnBridgeSync" class="text-link">立即同步</button>
+          </div>
+          <label class="switch-row">
+            <span>启用本机同步（<code>127.0.0.1:18960</code>）</span>
+            <input type="checkbox" id="chkBridge" class="m3-switch" />
+          </label>
+          <p class="note-copy" style="margin-top:6px;">
+            多号分布在不同 Chrome Profile 时，终端运行 <code>python3 bridge/sync_hub.py</code> 即可自动汇总到同一面板。
+          </p>
         </section>
       </div>
 
     </div>
   </main>
 
-  <!-- Material 3 Snackbar Toast -->
   <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
 
   <script src="shared/extractors.js"></script>

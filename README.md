@@ -23,13 +23,19 @@
 
 ## 界面预览
 
-| 浅色总览 · 视频产能（默认） | 横向吸附 · 云赠金（CNY 换算） | 深色模式 · 账本与展开校准 |
-| :---: | :---: | :---: |
-| ![Light Overview](docs/images/light-overview.png) | ![Credits CNY](docs/images/light-credits-cny.png) | ![Dark Ledger](docs/images/dark-ledger.png) |
+| 多账号汇总 · P0→P2 优先队列 | 浅色单号 · 视频净产能 | 横向吸附 · 云赠金（CNY） | 深色账本 · 校准与同步桥 |
+| :---: | :---: | :---: | :---: |
+| ![Fleet Overview](docs/images/fleet-overview.png) | ![Light Overview](docs/images/light-overview.png) | ![Credits CNY](docs/images/light-credits-cny.png) | ![Dark Ledger](docs/images/dark-ledger.png) |
 
 ---
 
 ## 核心特性
+
+- **多账号汇总 & 消耗顺位管理（v0.3.0 新增）**：
+  - 同时管理多个 **AI Pro / AI Ultra 5x / AI Ultra 20x** 账号，支持标记消耗顺位（`P0 优先榨干` / `P1 本月副号` / `P2 主号底座`）与 `Antigravity 受限` 状态。
+  - **全部汇总视图**：一键统计所有账号合并后的视频净成片期数、Colab GPU 总小时数与人民币赠金总额，按 `P0 → P1 → P2` 给出消耗队列。
+  - **可选跨 Chrome Profile 本地同步桥（`bridge/sync_hub.py`）**：多号分布在不同 Chrome Profile 时，本机运行 `python3 bridge/sync_hub.py`（仅监听 `127.0.0.1:18960`，零第三方依赖）即可把多个 Profile 的抓取结果自动合并到同一面板。
+- **支持 Ultra 第三方 Harness 独立池 & Antigravity 双池提示**：追踪 Ultra 独享的第三方 Harness（OpenCode / OpenClaw / Pi / Amp / fx）独立月度额度与试点倒计时，以及 Antigravity 内部 Gemini 与 Claude 双独立池。
 
 - **Google Material 3 极简设计**：零 Emoji 堆砌，全站细线条 SVG 图标；默认浅色阶梯白（对标 Google One / AI Studio），一键切换 Gemini 深色；内置滑动胶囊 Tab、横向 `scroll-snap` 吸附卡片、四档磁吸废片率滑块与手风琴折叠抽屉。
 - **双维度“产能折算”而非干瘪数字**：
